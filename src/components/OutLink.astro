@@ -1,0 +1,6 @@
+---
+// External channel (Altegio, map, TikTok): opens in a new tab and says so in the accessible name.
+interface Props { href: string; class?: string; rec?: string; }
+const { href, class: cls, rec } = Astro.props;
+---
+<a href={href} class={cls} data-rec={rec} target="_blank" rel="noopener"><slot /><span class="visually-hidden">, відкриється в новій вкладці</span></a>

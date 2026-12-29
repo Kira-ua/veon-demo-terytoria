@@ -1,0 +1,74 @@
+---
+import { Picture } from "astro:assets";
+import w1 from "../assets/work-1.jpg";
+import w2 from "../assets/work-2.jpg";
+import w3 from "../assets/work-3.jpg";
+import w4 from "../assets/work-4.jpg";
+import w6 from "../assets/work-6.jpg";
+import w7 from "../assets/work-7.jpg";
+import w8 from "../assets/work-8.jpg";
+import w9 from "../assets/work-9.jpg";
+import { site, nb } from "../data/site";
+import Section from "./Section.astro";
+import OutLink from "./OutLink.astro";
+
+// DOM order follows the picture order on a phone; `side` is where the portrait looks from.
+const works = [
+  { n: 4, src: w4, side: "center", alt: "Коротка кучерява стрижка з рівним кантом і довга борода" },
+  { n: 1, src: w1, side: "left", alt: "Світле волосся, зачесане назад, із плавним переходом на скроні" },
+  { n: 6, src: w6, side: "right", alt: "Темне волосся з об'ємом угорі, чітка скроня та вуса" },
+  { n: 3, src: w3, side: "left", alt: "Кучері зверху й коротка скроня" },
+  { n: 7, src: w7, side: "right", alt: "Дуже коротка стрижка з рівним кантом на чолі" },
+  { n: 2, src: w2, side: "left", alt: "Подовжена потилиця та дві вибриті лінії над вухом" },
+  { n: 8, src: w8, side: "right", alt: "Густий рівний чубчик і коротка потилиця" },
+  { n: 9, src: w9, side: "right", alt: "Гладко поголена голова та густа окреслена борода" },
+];
+---
+<Section id="roboty" class="works">
+  <div class="works__head">
+    <h2>Роботи барбершопу</h2>
+    <OutLink class="link" href={site.tiktok} rec="R-010">Більше робіт у{nb}TikTok</OutLink>
+  </div>
+  {works.map((w) => (
+    <figure class={`work work--${w.n}`} data-side={w.side}>
+      <Picture src={w.src} alt={w.alt} formats={["avif", "webp"]} quality={55} widths={w.n === 4 ? [400, 600, 800, 1200] : [220, 400, 640, 860]} sizes={w.n === 4 ? "(min-width: 56.25rem) 34vw, 100vw" : "(min-width: 56.25rem) 17vw, 50vw"} loading="lazy" />
+    </figure>
+  ))}
+</Section>
+
+<style is:global>
+  .works { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 27.5rem; grid-auto-rows: clamp(13rem, 62vw, 26rem); grid-template-areas: "c c" "a f" "b g" "d h" "t i"; overflow: clip; background: var(--color-dark); color: var(--color-on-dark); }
+  .works__head { grid-area: t; container-type: inline-size; display: flex; flex-direction: column; justify-content: space-between; padding: var(--space-md) var(--space-sm); background: var(--color-accent); }
+  .works__head h2 { font-size: min(15.5cqi, 3.5rem); }
+  .works__head .link { line-height: 1.6; }
+  .work { min-width: 0; min-height: 0; }
+  .work img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .work picture { display: block; height: 100%; }
+  .work--4 { grid-area: c; } .work--1 { grid-area: a; } .work--3 { grid-area: b; } .work--2 { grid-area: d; }
+  .work--6 { grid-area: f; } .work--7 { grid-area: g; } .work--8 { grid-area: h; } .work--9 { grid-area: i; }
+  .work--4 img { object-position: 50% 42%; }
+
+  @media (min-width: 56.25rem) {
+    .works { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: clamp(17rem, 23.33vw, 28rem); grid-template-areas: "a b c f g" "d t c h i"; }
+  }
+
+  /* Effect 3: the side portraits step towards the centre once. */
+  @media (prefers-reduced-motion: no-preference) {
+    .js .work { transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out); }
+    .js .work:not(.is-in) { opacity: 0; }
+    @media (min-width: 56.25rem) {
+      .js .work:not(.is-in)[data-side="left"] { transform: translateX(-24px); }
+      .js .work:not(.is-in)[data-side="right"] { transform: translateX(24px); }
+    }
+  }
+</style>
+
+<script>
+  const works = document.querySelectorAll(".work");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
+    }, { rootMargin: "0px 0px -8% 0px" });
+    works.forEach((w) => io.observe(w));
+  } else works.forEach((w) => w.classList.add("is-in"));
+</script>

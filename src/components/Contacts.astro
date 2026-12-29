@@ -1,0 +1,29 @@
+---
+import { site } from "../data/site";
+import Section from "./Section.astro";
+import OutLink from "./OutLink.astro";
+---
+<Section id="kontakty" rec="R-012" class="contacts edge">
+  <h2>Оберіть час онлайн або зателефонуйте</h2>
+  <div class="contacts__act">
+    <OutLink class="btn contacts__btn" href={site.booking}>Записатися онлайн</OutLink>
+    <a class="contacts__phone display tnum" href={`tel:${site.phone}`} data-rec="R-009">{site.phoneText}</a>
+  </div>
+  <ul class="contacts__more">
+    <li><a class="link" href={`mailto:${site.email}`}>{site.email}</a></li>
+    <li><OutLink class="link" href={site.tiktok} rec="R-010">TikTok</OutLink></li>
+  </ul>
+</Section>
+
+<style is:global>
+  .contacts { position: relative; padding-block: var(--space-3xl) var(--space-block); color: var(--color-on-dark); }
+  /* The field's upper edge repeats the temple corner of the first screen, once on the page. */
+  .contacts { --corner: clamp(5rem, 14vw, 13rem); background: var(--color-accent); }
+  .contacts::before { content: ""; position: absolute; inset: calc(1px - var(--corner)) 0 auto; height: var(--corner); background: var(--color-accent); pointer-events: none; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 400 1000 290' preserveAspectRatio='none'%3E%3Cpath d='M0 478H198C235 473 280 456 310 440C350 420 395 408 440 403C480 400 515 401 547 415C549 440 540 475 528 508L512 556C550 558 590 568 612 586C634 606 650 640 660 690H0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+  .contacts h2 { text-wrap: balance; max-width: 14em; }
+  .contacts__act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg) var(--space-2xl); margin-top: var(--space-xl); }
+  .contacts__btn { min-width: min(100%, 20rem); }
+  .contacts__phone { display: inline-flex; align-items: center; min-height: 2.75rem; padding-block: var(--space-xs); font-size: min(var(--text-h2), 9.4vw); white-space: nowrap; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+  @media (hover: hover) { .contacts__phone:hover { text-decoration-thickness: 3px; } }
+  .contacts__more { display: flex; flex-wrap: wrap; gap: 0 var(--space-xl); margin-top: var(--space-lg); }
+</style>

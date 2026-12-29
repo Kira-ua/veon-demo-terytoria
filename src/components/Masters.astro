@@ -1,0 +1,144 @@
+---
+import { Picture } from "astro:assets";
+import demian from "../assets/team-3.jpg";
+import artem from "../assets/team-1.jpg";
+import interior from "../assets/interior.jpg";
+import { masters, choices, formatPrice, nb } from "../data/site";
+import Section from "./Section.astro";
+import OutLink from "./OutLink.astro";
+
+const photos = {
+  viktoriia: { src: interior, alt: "Крісло та арочне дзеркало в залі барбершопу", caption: "Зал на Щирецькій, 36" },
+  demian: { src: demian, alt: "Дем’ян, PRIME-Майстер", caption: null },
+  artem: { src: artem, alt: "Артем, Ambassador", caption: null },
+};
+const first = choices[0];
+---
+<Section id="maistry" rec="R-002,R-007" class="masters">
+  <div class="masters__top edge">
+    <h2>Оберіть послугу, потім майстра</h2>
+    <fieldset class="choice" data-choice>
+      <legend class="visually-hidden">Послуга</legend>
+      {choices.map((c, i) => (
+        <div class="choice__item">
+          <input type="radio" name="service" id={`service-${i}`} value={c.label} checked={i === 0} data-prices={JSON.stringify(c.prices)} />
+          <label class="display" for={`service-${i}`}>{c.label}</label>
+        </div>
+      ))}
+    </fieldset>
+    <a class="link masters__all" href="#tsiny">Усі послуги та ціни</a>
+    <p class="visually-hidden" aria-live="polite" data-live></p>
+  </div>
+
+  <ul class="plots" data-rec="R-003">
+    {masters.map((m, i) => (
+      <li class:list={["plot", `plot--${m.key}`]} data-master={m.name}>
+        <figure>
+          <Picture src={photos[m.key].src} alt={photos[m.key].alt} formats={["avif", "webp"]} quality={62} widths={[240, 480, 720, 856]} sizes="(min-width: 56.25rem) 34vw, 38vw" loading="lazy" />
+          {photos[m.key].caption && <figcaption>{photos[m.key].caption}</figcaption>}
+        </figure>
+        <h3>{m.name}</h3>
+        <p class="price display">
+          <span class="visually-hidden" data-service>{first.label}: </span><span class="price__value"><span data-price>{formatPrice(first.prices[i])}</span> <span class="price__unit">грн</span></span>
+        </p>
+        <p class="level">{m.level}</p>
+        <p class="rating tnum" data-rec="R-004">Рейтинг {m.rating}, <span class="nowrap">{m.reviews}</span></p>
+        <OutLink class="btn" href={m.href} rec="R-013">Записатися до{nb}{m.genitive}</OutLink>
+      </li>
+    ))}
+  </ul>
+  <div class="masters__foot edge">
+    <a class="link masters__all" href="#tsiny">Усі послуги та ціни</a>
+    <p>Запис відкриється з обраним майстром. Залишиться вибрати послугу й{nb}час.</p>
+    <p>Рейтинги, відгуки й ціни: за даними онлайн-запису, 29.12.2026</p>
+  </div>
+</Section>
+
+<style is:global>
+  .masters { padding-block: var(--space-block) var(--space-2xl); background: var(--color-dark); color: var(--color-on-dark); }
+  .masters__top { display: grid; justify-items: start; }
+  .choice { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; gap: 0 var(--space-lg); margin-top: var(--space-lg); border: 0; min-width: 0; }
+  .choice__item { position: relative; }
+  .choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .choice label { position: relative; display: flex; align-items: center; min-height: 3rem; color: var(--color-muted-dark); font-size: clamp(1.0625rem, 0.4rem + 1.6vw, 1.75rem); letter-spacing: -0.02em; white-space: nowrap; }
+  .choice label::after { content: ""; position: absolute; inset: auto 0 0; height: var(--line-choice); background: var(--color-on-dark); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-state) var(--ease-out); }
+  .choice input:checked + label { color: var(--color-on-dark); }
+  .choice input:checked + label::after { transform: none; }
+  .choice input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 3px; }
+  @media (hover: hover) { .choice input:hover + label { color: var(--color-on-dark); } }
+  /* Without scripting the prices are those of the first service, so only it is offered. */
+  html:not(.js) .choice__item ~ .choice__item { display: none; }
+  @media (max-width: 22.4rem) { .choice { grid-template-columns: auto; } }
+  .masters__top .link { margin-top: var(--space-md); }
+
+  .plots { margin-top: var(--space-xl); border-block: var(--line-border) solid var(--color-line-dark); }
+  .plot { display: grid; grid-template-columns: 38% minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: var(--space-md); padding-right: var(--space-gutter); }
+  .plot + .plot { border-top: var(--line-border) solid var(--color-line-dark); }
+  .plot figure { position: relative; grid-row: 1 / span 4; min-height: 12rem; }
+  .plot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 51% 0; }
+  .plot--viktoriia img { object-position: 36% 60%; }
+  .plot figcaption { position: absolute; left: 0; bottom: 0; max-width: 100%; padding: var(--space-2xs) var(--space-xs); background: var(--color-dark); color: var(--color-on-dark); font-size: var(--text-small); line-height: 1.3; }
+  .plot h3 { margin-top: var(--space-md); font-size: var(--text-name); }
+  .price { margin-top: var(--space-2xs); font-size: var(--text-price); white-space: nowrap; }
+  .price__value { display: inline-block; }
+  .price__unit { font-size: .3em; letter-spacing: 0; }
+  .level { margin-top: var(--space-xs); font-weight: 600; line-height: 1.35; }
+  .rating { padding-bottom: var(--space-sm); color: var(--color-muted-dark); line-height: 1.35; }
+  .plot .btn { grid-column: 1 / -1; margin: var(--space-md) 0 var(--space-md) var(--space-gutter); }
+  .masters__foot { display: grid; gap: var(--space-xs); margin-top: var(--space-lg); color: var(--color-muted-dark); }
+  .masters__top .masters__all { display: none; }
+  .masters__foot .masters__all { justify-self: start; }
+  .masters__foot p:first-of-type { color: var(--color-on-dark); }
+
+  @media (min-width: 56.25rem) {
+    /* The prices the switch changes stay on the screen after the jump to the section. */
+    .masters { padding-top: var(--space-3xl); }
+    .masters__top .masters__all { display: inline-flex; }
+    .masters__foot .masters__all { display: none; }
+    .masters__top { grid-template-columns: 1fr auto; align-items: end; }
+    .masters__top h2 { grid-column: 1 / -1; }
+    .choice { display: flex; gap: var(--space-xl); margin-top: var(--space-xl); }
+    .plots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--space-2xl); }
+    .plot { --pad: clamp(1.25rem, 2.2vw, 2rem); display: flex; flex-direction: column; padding: 0 0 var(--space-xl); }
+    .plot + .plot { border-top: 0; border-left: var(--line-border) solid var(--color-line-dark); }
+    .plot > :not(figure) { margin-inline: var(--pad); }
+    .plot figure { height: min(26.25rem, 36svh); }
+    .plot figure::after { content: ""; position: absolute; inset: 65% 0 0; background: linear-gradient(transparent, var(--color-dark)); }
+    .plot img { object-position: 50% 15%; }
+    .plot--viktoriia img { object-position: 50% 40%; }
+    .plot figcaption { top: 0; bottom: auto; }
+    .plot h3 { position: relative; margin-top: -1.02em; }
+    .price { margin-top: var(--space-lg); }
+    .level { margin-top: var(--space-md); }
+    .rating { padding-bottom: var(--space-lg); }
+    .plot .btn { margin: auto var(--pad) 0; padding-inline: var(--space-sm); }
+    .masters__foot { grid-template-columns: 1fr auto; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("#maistry")!;
+  const plots = [...root.querySelectorAll<HTMLElement>("[data-master]")];
+  const live = root.querySelector<HTMLElement>("[data-live]")!;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const format = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, "\u00a0");
+
+  const show = (input: HTMLInputElement, announce: boolean) => {
+    const prices: number[] = JSON.parse(input.dataset.prices!);
+    plots.forEach((plot, i) => {
+      const price = plot.querySelector<HTMLElement>("[data-price]")!;
+      plot.querySelector("[data-service]")!.textContent = `${input.value}: `;
+      price.textContent = format(prices[i]);
+      if (announce && !calm.matches) {
+        price.parentElement!.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "cubic-bezier(.16, 1, .3, 1)" });
+      }
+    });
+    if (announce) live.textContent = `${input.value}: ${plots.map((p, i) => `${p.dataset.master} ${format(prices[i])} грн`).join(", ")}`;
+  };
+  root.querySelector("[data-choice]")!.addEventListener("change", (e) => show(e.target as HTMLInputElement, true));
+  // The browser may restore another choice after "Back".
+  addEventListener("pageshow", () => {
+    const checked = root.querySelector<HTMLInputElement>("input:checked");
+    if (checked) show(checked, false);
+  });
+</script>

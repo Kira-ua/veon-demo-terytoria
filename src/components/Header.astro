@@ -1,0 +1,83 @@
+---
+import { Image } from "astro:assets";
+import logo from "../assets/logo.png";
+import { site } from "../data/site";
+import OutLink from "./OutLink.astro";
+
+const links = [
+  ["#maistry", "Майстри"],
+  ["#tsiny", "Ціни"],
+  ["#roboty", "Роботи"],
+  ["#mistse", "Як дістатися"],
+];
+---
+<header class="header edge" data-header data-rec="R-025">
+  <a class="logo" href="#hero"><Image src={logo} width={400} alt="Територія А, на початок сторінки" loading="eager" /></a>
+  <nav class="nav" aria-label="Розділи">
+    <ul>{links.map(([href, text]) => <li><a href={href}>{text}</a></li>)}</ul>
+  </nav>
+  <a class="phone tnum" href={`tel:${site.phone}`} data-rec="R-009">{site.phoneText}</a>
+  <OutLink class="btn btn--outline book" href={site.booking}>Записатися онлайн</OutLink>
+
+  <details class="menu" data-menu>
+    <summary><span class="menu__open">Меню</span><span class="menu__close">Закрити</span></summary>
+    <nav class="panel edge" aria-label="Меню">
+      <ul>
+        {[...links, ["#kontakty", "Контакти"]].map(([href, text]) => <li><a class="display" href={href}>{text}</a></li>)}
+      </ul>
+      <a class="panel__phone tnum" href={`tel:${site.phone}`}>{site.phoneText}</a>
+      <OutLink class="btn" href={site.booking}>Записатися онлайн</OutLink>
+    </nav>
+  </details>
+</header>
+
+<style is:global>
+  .header { position: absolute; inset: 0 0 auto; z-index: var(--z-header); display: flex; align-items: center; gap: var(--space-xl); min-height: var(--header-h); }
+  .js .header { position: fixed; }
+  .header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-dark); opacity: 0; transition: opacity var(--dur-state) linear; }
+  .header.is-solid::before, .header:has(.menu[open])::before { opacity: 1; }
+  .logo { display: flex; align-items: center; min-height: 2.75rem; margin-right: auto; }
+  .logo img { width: 10rem; }
+  .nav, .phone, .header .book { display: none; }
+  .nav ul { display: flex; gap: var(--space-xl); }
+  .nav a, .phone { padding-block: var(--space-sm); font-size: 1.0625rem; font-weight: 600; text-decoration: underline transparent 1px; text-underline-offset: .4em; white-space: nowrap; }
+  @media (hover: hover) { .nav a:hover, .phone:hover { text-decoration-color: currentColor; } }
+
+  .menu summary { display: flex; align-items: center; min-height: 2.75rem; padding-inline: var(--space-md); margin-right: calc(-1 * var(--space-md)); font-weight: 600; cursor: pointer; list-style: none; }
+  .menu summary:focus-visible { outline-offset: -3px; }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu[open] .menu__open, .menu:not([open]) .menu__close { display: none; }
+  .panel { position: absolute; inset: 100% 0 auto; display: grid; gap: var(--space-lg); max-height: calc(100dvh - var(--header-h)); overflow-y: auto; padding-block: var(--space-md) var(--space-xl); background: var(--color-dark); }
+  .panel li a { display: block; padding-block: var(--space-sm); border-bottom: var(--line-border) solid var(--color-line-dark); font-size: var(--text-title); white-space: nowrap; text-decoration: none; }
+  .panel__phone { min-height: 2.75rem; white-space: nowrap; justify-self: start; padding-block: var(--space-xs); font-weight: 600; text-underline-offset: .4em; }
+
+  @media (min-width: 72rem) {
+    .menu { display: none; }
+    .nav, .phone { display: block; }
+    .header .book { display: inline-flex; min-height: 3rem; }
+    .logo img { width: 12.5rem; }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-header]")!;
+  const menu = header.querySelector<HTMLDetailsElement>("[data-menu]")!;
+  const summary = menu.querySelector("summary")!;
+
+  const paint = () => header.classList.toggle("is-solid", scrollY > 24);
+  addEventListener("scroll", paint, { passive: true });
+  paint();
+
+  menu.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).closest(".panel a")) { menu.open = false; summary.focus({ preventScroll: true }); }
+  });
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && menu.open) { menu.open = false; summary.focus(); }
+  });
+  menu.addEventListener("focusout", (e) => {
+    if (e.relatedTarget && !menu.contains(e.relatedTarget as Node)) menu.open = false;
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+  });
+</script>

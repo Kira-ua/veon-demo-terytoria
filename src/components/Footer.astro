@@ -1,0 +1,22 @@
+---
+import { Image } from "astro:assets";
+import logo from "../assets/logo.png";
+import { site } from "../data/site";
+import FutureLink from "./FutureLink.astro";
+---
+<footer class="footer edge">
+  <a class="footer__logo" href="#hero"><Image src={logo} width={400} alt="Територія А, на початок сторінки" loading="lazy" /></a>
+  <address>вулиця Щирецька, 36, Львів</address>
+  <ul>
+    <li><a class="link" href="#tsiny">Послуги</a></li>
+    <li><a class="link" href="#maistry">Майстри</a></li>
+    <li><FutureLink note={site.futureNote}>Політика конфіденційності</FutureLink></li>
+  </ul>
+</footer>
+
+<style is:global>
+  .footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md) var(--space-xl); padding-block: var(--space-xl); padding-bottom: max(var(--space-xl), env(safe-area-inset-bottom)); background: var(--color-accent); color: var(--color-on-dark); }
+  .footer__logo { display: flex; align-items: center; min-height: 2.75rem; }
+  .footer__logo img { width: 10rem; }
+  .footer ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-lg); }
+</style>

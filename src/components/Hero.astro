@@ -1,0 +1,75 @@
+---
+import { Picture } from "astro:assets";
+import photo from "../assets/work-5.jpg";
+import { site, nb } from "../data/site";
+import Section from "./Section.astro";
+import OutLink from "./OutLink.astro";
+import PhoneIcon from "./PhoneIcon.astro";
+---
+<Section id="hero" rec="R-005,R-021,R-022" class="hero">
+  <div class="portrait">
+    <Picture
+      src={photo} formats={["avif", "webp"]} quality={52} widths={[400, 600, 800, 1080, 1400, 1800]}
+      sizes="(min-width: 62.5rem) and (min-aspect-ratio: 4/3) min(56vw, max(85vh, 610px)), min(100vw, 82vh)"
+      loading="eager" fetchpriority="high" decoding="async"
+      alt="Чоловік у профіль: коротка стрижка з рівним кантом на чолі й скроні, контур бороди"
+    />
+    <svg class="contour" viewBox="0 0 1000 1504" fill="none" aria-hidden="true">
+      <path d="M-3000 478H198C235 473 280 456 310 440C350 420 395 408 440 403C480 400 515 401 547 415C549 440 540 475 528 508L512 556C550 558 590 568 612 586C634 606 650 640 660 690" />
+    </svg>
+  </div>
+  <div class="copy edge">
+    <h1>Барбершоп <br />{`у${nb}Львові, де${nb}все `}<br />вирішує лінія</h1>
+    <p class="lede" data-rec="R-001">{`Чоловіча стрижка коштує 550, 900 або 1${nb}100${nb}грн. Ціна залежить від майстра, і${nb}ви${nb}знаєте її ще до${nb}запису.`}</p>
+    <div class="actions" data-hero-actions>
+      <OutLink class="btn" href={site.booking}>Записатися онлайн</OutLink>
+      <a class="btn btn--outline call" href={`tel:${site.phone}`} data-rec="R-009"><PhoneIcon /><span class="visually-hidden">Зателефонувати {site.phoneText}</span></a>
+      <a class="link" href="#maistry">Обрати майстра</a>
+    </div>
+    <ul class="hero__facts">
+      <li data-rec="R-004">{`669${nb}відгуків в${nb}онлайн-записі`}</li>
+      <li>{`Щодня 10:00–21:00, вул.${nb}Щирецька,${nb}36`}</li>
+    </ul>
+  </div>
+</Section>
+
+<style is:global>
+  /* The contour shares the portrait's box, so it never leaves the haircut. --pw: the portrait's width on a phone,
+     narrowed on short screens until the head, the prices and both actions fit (375 × 667 gives about 290 px). */
+  .hero { container-type: inline-size; position: relative; isolation: isolate; overflow: clip; background: var(--color-studio); color: var(--color-on-dark); }
+  .portrait, .copy { --pw: min(100cqi, max(15rem, (100svh - 19.7rem) / 1.21)); }
+  .portrait { position: absolute; z-index: -1; top: -1.875rem; right: 0; width: var(--pw); aspect-ratio: 3000 / 4512; }
+  .portrait img { --fade: min(30%, (100cqi - var(--pw)) * 10); width: 100%; height: 100%; object-fit: cover; mask: linear-gradient(var(--color-ink) 66%, transparent 92%), linear-gradient(90deg, transparent, var(--color-ink) var(--fade)); mask-composite: intersect; }
+  .contour { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; }
+  .contour path { stroke: var(--color-on-dark); stroke-width: var(--line-contour); vector-effect: non-scaling-stroke; }
+  .copy { padding-block: calc(var(--pw) * 1.21 - 1.875rem) var(--space-xl); }
+  .copy h1 { font-size: var(--text-h1); }
+  .lede { max-width: 34rem; margin-top: var(--space-md); font-size: var(--text-lede); line-height: 1.5; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-top: var(--space-lg); }
+  .actions .btn:first-child { flex: 1 1 12rem; max-width: 24rem; }
+  .actions .call { width: var(--control); padding: 0; }
+  .hero__facts { display: grid; gap: var(--space-2xs); margin-top: var(--space-sm); }
+
+  @media (max-width: 47.99rem) { .actions .link { margin-right: 50%; white-space: nowrap; } }
+  @media (min-width: 48rem) { .portrait, .copy { --pw: min(100cqi, max(15rem, (100svh - 25rem) / 1.21)); } }
+  @media (min-width: 62.5rem) and (min-aspect-ratio: 4/3) {
+    .hero { --hh: max(100svh, 45rem); min-height: var(--hh); }
+    /* --ph: the portrait's height; on narrow desktops it shrinks and the text moves up with the line. */
+    .portrait, .copy { --ph: min(var(--hh) * 1.27, 84cqi); }
+    .portrait { top: calc(var(--hh) * -.09); right: max(0px, (100% - 120rem) / 2); width: auto; height: var(--ph); }
+    /* The backdrop is dimmed to the field under the header, so its white text keeps 4.5:1. */
+    .portrait img { mask: linear-gradient(90deg, transparent, var(--color-ink) 22%), linear-gradient(color-mix(in srgb, var(--color-ink) 45%, transparent) 12%, var(--color-ink) 20%); mask-composite: intersect; }
+    .copy { display: flex; flex-direction: column; min-height: var(--hh); padding-block: calc(var(--ph) * .318 - var(--hh) * .054) var(--space-xl); }
+    .copy h1 { font-size: min(var(--text-h1), var(--hh) * .089); }
+    .lede { max-width: 30rem; }
+    .actions { gap: var(--space-md); }
+    .actions .btn:first-child { flex: none; }
+    .actions .link { margin-left: var(--space-xs); }
+    .hero__facts { margin-top: auto; padding-top: var(--space-lg); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .contour { --from: 215%; animation: contour var(--dur-contour) var(--ease-out) both; }
+  }
+  @keyframes contour { from { clip-path: inset(-5% var(--from) -5% -400%); } to { clip-path: inset(-5% -5% -5% -400%); } }
+</style>
